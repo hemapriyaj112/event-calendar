@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "dev": "npm run dev --prefix college-event-calendar",
+    "build": "npm run build --prefix college-event-calendar",
+    "start": "npm run start --prefix college-event-calendar",
+    "lint": "npm run lint --prefix college-event-calendar"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.3.0",
+    "better-sqlite3": "^12.6.2"
+  }
+}

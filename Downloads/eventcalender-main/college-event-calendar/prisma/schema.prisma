@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  password      String
+  name          String
+  role          String         // "STUDENT" or "ORGANIZER"
+  createdAt     DateTime       @default(now())
+  
+  events        Event[]        // Events created by Organizer
+  registrations Registration[] // Events registered by Student
+  notifications Notification[]
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  date        DateTime
+  venue       String
+  category    String
+  posterUrl   String?
+  limit       Int      @default(0) // 0 means unlimited
+  
+  organizerId String
+  organizer   User     @relation(fields: [organizerId], references: [id])
+  
+  registrations Registration[]
+  createdAt     DateTime       @default(now())
+}
+
+model Registration {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id])
+  
+  status    String   @default("REGISTERED") // REGISTERED, CANCELLED
+  createdAt DateTime @default(now())
+
+  @@unique([userId, eventId]) // Prevent duplicate registration
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model EmailLog {
+  id        String   @id @default(uuid())
+  to        String
+  subject   String
+  status    String   // SENT, FAILED
+  error     String?
+  createdAt DateTime @default(now())
+}
